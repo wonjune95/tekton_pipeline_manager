@@ -100,10 +100,6 @@ spec:
     description: 규칙 저장소 기준 규칙 디렉터리. SonarQube 의 규칙 키에 이 경로가 들어가므로 바꾸면 오탐 처리 이력이 끊긴다
     name: SEMGREP_RULES_PATH
     type: string
-  - default: .
-    description: Semgrep 이 검사할 폴더 (CONTEXT_DIR 기준, 예 src). 기본 . 은 저장소 전체. 탐지 경로는 그대로 CONTEXT_DIR 기준이라 SonarQube 위치와 맞는다
-    name: SEMGREP_TARGET
-    type: string
   - default: "900"
     name: SEMGREP_TIMEOUT_SEC
     type: string
@@ -129,7 +125,10 @@ spec:
     - name: SRC_ROOT
       value: $(workspaces.source.path)/$(params.CONTEXT_DIR)
     - name: TARGET_PATH
-      value: $(params.SEMGREP_TARGET)
+      value: "."
+    # Semgrep 도 SonarQube 와 같은 폴더(sonar.sources)만 검사한다 — 밖의 탐지는 SonarQube 가 파일을 못 찾아 위치를 잃는다
+    - name: SOURCE_TO_SCAN
+      value: $(params.SOURCE_TO_SCAN)
     - name: OUT_DIR
       value: /semgrep-out
     - name: TIMEOUT_SEC
@@ -191,9 +190,10 @@ spec:
       cd "$SRC_ROOT"
       args=(scan --config "$RULES_ROOT/$RULES_PATH" --metrics=off --disable-version-check
             --json -o "$OUT_DIR/semgrep.json" --sarif-output="$OUT_DIR/semgrep.raw.sarif")
-      echo "+ timeout $TIMEOUT_SEC semgrep ${args[*]} $TARGET_PATH"
+      IFS=', ' read -ra targets <<< "$SOURCE_TO_SCAN"
+      echo "+ timeout $TIMEOUT_SEC semgrep ${args[*]} ${targets[*]}"
       rc=0
-      timeout "$TIMEOUT_SEC" semgrep "${args[@]}" "$TARGET_PATH" || rc=$?
+      timeout "$TIMEOUT_SEC" semgrep "${args[@]}" "${targets[@]}" || rc=$?
       case "$rc" in
         0)       ;;
         124|143) fail "${TIMEOUT_SEC}초 안에 끝나지 않음 (SEMGREP_TIMEOUT_SEC 확인)" ;;
@@ -349,7 +349,7 @@ spec:
           echo "sonar.organization=${SONAR_ORGANIZATION}" >> sonar-project.properties
         }
 
-        # Semgrep 이 탐지한 파일(MyBatis 매퍼 XML, 분석 대상 폴더 밖 파일 등)을 SonarQube 분석 대상에 덧붙인다 — 빠지면 탐지가 파일·줄 위치를 잃는다.
+        # Semgrep 이 탐지한 파일(MyBatis 매퍼 XML 등 sonar.inclusions 에 안 걸리는 파일)을 SonarQube 분석 대상에 덧붙인다 — 빠지면 탐지가 파일·줄 위치를 잃는다.
         # Java 파일은 sonar.java.binaries 가 있을 때만 덧붙인다 (없으면 SonarQube Java 분석이 실패해 빌드가 멈춘다 — npm 파이프라인 등)
         SEMGREP_FILES_CSV=""
         if [[ -s /semgrep-out/sonar-inclusions.txt ]]; then
@@ -358,14 +358,7 @@ spec:
             SEMGREP_FILES_CSV="$(tr ',' '\n' <<< "${SEMGREP_FILES_CSV}" | grep -v '\.java$' | paste -sd, -)"
           fi
         fi
-        EXTRA_SOURCES=""
-        if [[ -n "${SEMGREP_FILES_CSV}" && "${SOURCE_TO_SCAN}" != "." && "${SOURCE_TO_SCAN}" != "./" ]]; then
-          IFS=',' read -ra SEMGREP_FILES <<< "${SEMGREP_FILES_CSV}"
-          for f in "${SEMGREP_FILES[@]}"; do
-            case "$f" in "${SOURCE_TO_SCAN%/}"/*) ;; *) EXTRA_SOURCES="${EXTRA_SOURCES},${f}" ;; esac
-          done
-        fi
-        echo "sonar.sources=${SOURCE_TO_SCAN}${EXTRA_SOURCES}" >> sonar-project.properties
+        echo "sonar.sources=${SOURCE_TO_SCAN}" >> sonar-project.properties
 
         # for branch 
         [[ -n "${SONAR_BRANCH_NAME}" ]] && { 
