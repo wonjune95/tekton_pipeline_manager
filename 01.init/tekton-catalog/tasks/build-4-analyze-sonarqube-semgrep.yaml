@@ -100,6 +100,10 @@ spec:
     description: 규칙 저장소 기준 규칙 디렉터리. SonarQube 의 규칙 키에 이 경로가 들어가므로 바꾸면 오탐 처리 이력이 끊긴다
     name: SEMGREP_RULES_PATH
     type: string
+  - default: .
+    description: Semgrep 이 검사할 폴더 (CONTEXT_DIR 기준, 예 src). 기본 . 은 저장소 전체. 탐지 경로는 그대로 CONTEXT_DIR 기준이라 SonarQube 위치와 맞는다
+    name: SEMGREP_TARGET
+    type: string
   - default: "900"
     name: SEMGREP_TIMEOUT_SEC
     type: string
@@ -125,7 +129,7 @@ spec:
     - name: SRC_ROOT
       value: $(workspaces.source.path)/$(params.CONTEXT_DIR)
     - name: TARGET_PATH
-      value: "."
+      value: $(params.SEMGREP_TARGET)
     - name: OUT_DIR
       value: /semgrep-out
     - name: TIMEOUT_SEC
@@ -187,9 +191,9 @@ spec:
       cd "$SRC_ROOT"
       args=(scan --config "$RULES_ROOT/$RULES_PATH" --metrics=off --disable-version-check
             --json -o "$OUT_DIR/semgrep.json" --sarif-output="$OUT_DIR/semgrep.raw.sarif")
-      echo "+ timeout $TIMEOUT_SEC semgrep ${args[*]} ."
+      echo "+ timeout $TIMEOUT_SEC semgrep ${args[*]} $TARGET_PATH"
       rc=0
-      timeout "$TIMEOUT_SEC" semgrep "${args[@]}" . || rc=$?
+      timeout "$TIMEOUT_SEC" semgrep "${args[@]}" "$TARGET_PATH" || rc=$?
       case "$rc" in
         0)       ;;
         124|143) fail "${TIMEOUT_SEC}초 안에 끝나지 않음 (SEMGREP_TIMEOUT_SEC 확인)" ;;
