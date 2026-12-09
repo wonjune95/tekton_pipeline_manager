@@ -382,7 +382,7 @@ docker run --rm --network none -v "$PWD":/src:ro -w /src \
 3. 회귀시험과 그 규칙의 가지별 변이 시험을 통과시킵니다.
 4. 현황표(`coverage/*.csv`)의 `rule_ids` 와 `note` 를 맞춥니다.
 5. 커밋하고 **새 태그**를 붙여 올립니다. 태그는 회귀시험을 통과한 커밋에만 붙입니다.
-6. 새 태그로 Semgrep 이미지를 다시 만들어 올리고(`Dockerfile`), Tekton Task `sonarqube-scanner` 의 `SEMGREP_IMAGE` 를 바꿉니다.
+6. 새 태그로 Semgrep 이미지를 다시 만들어 올리고(`Dockerfile`), Tekton Task `sonarqube-semgrep-scanner` 의 `SEMGREP_IMAGE` 를 바꿉니다.
 
 ### 메타데이터 (필수)
 

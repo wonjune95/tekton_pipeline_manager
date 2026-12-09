@@ -107,6 +107,10 @@ spec:
     description: Semgrep CE 1.180.0 + 행안부 규칙(security-rules v0.7.0, Java·Python·JS·TS)을 넣은 이미지 (security-rules 저장소의 Dockerfile 로 만든다, digest 로 고정)
     name: SEMGREP_IMAGE
     type: string
+  - default: ""
+    description: 'Semgrep 규칙 제외 목록. 쉼표로 구분된 규칙 ID. SonarQube 이슈·로그에 나오는 전체 ID 그대로 (짧은 ID 는 무시됨). 예: "semgrep-rules.rules.mois.01-input-validation.mois-1-08-xxe,semgrep-rules.rules.mois.01-input-validation.mois-1-08-xxe-js"'
+    name: SEMGREP_EXCLUDE_RULES
+    type: string
   volumes:
   - name: semgrep-out
     emptyDir: {}
@@ -162,6 +166,8 @@ spec:
       value: "*"
     - name: TZ
       value: Asia/Seoul
+    - name: EXCLUDE_RULES
+      value: $(params.SEMGREP_EXCLUDE_RULES)
     image: $(params.SEMGREP_IMAGE)
     name: semgrep-scan
     volumeMounts:
@@ -190,10 +196,23 @@ spec:
       cd "$SRC_ROOT"
       args=(scan --config "$RULES_ROOT/$RULES_PATH" --metrics=off --disable-version-check
             --json -o "$OUT_DIR/semgrep.json" --sarif-output="$OUT_DIR/semgrep.raw.sarif")
-      IFS=', ' read -ra targets <<< "$SOURCE_TO_SCAN"
-      echo "+ timeout $TIMEOUT_SEC semgrep ${args[*]} ${targets[*]}"
+      
+      # 룰셋 제외 로직 반영
+      if [ -n "$EXCLUDE_RULES" ]; then
+        IFS=', ' read -ra _excl_rules <<< "$EXCLUDE_RULES"
+        set -- "${_excl_rules[@]}"  # 개수는 $# 로 센다 (배열 길이 문법의 중괄호+샵은 템플릿 렌더에서 주석 시작으로 읽혀 깨진다)
+        echo "[semgrep] 제외된 룰 ($#개 ):"
+        for _rule in "${_excl_rules[@]}"; do
+          if [ -n "$_rule" ]; then
+            args+=(--exclude-rule="$_rule")
+            echo "  -$_rule"
+          fi
+        done
+      fi
+            
+      echo "+ timeout $TIMEOUT_SEC semgrep ${args[*]} $(params.SOURCE_TO_SCAN)"
       rc=0
-      timeout "$TIMEOUT_SEC" semgrep "${args[@]}" "${targets[@]}" || rc=$?
+      timeout "$TIMEOUT_SEC" semgrep "${args[@]}" $(params.SOURCE_TO_SCAN) || rc=$?
       case "$rc" in
         0)       ;;
         124|143) fail "${TIMEOUT_SEC}초 안에 끝나지 않음 (SEMGREP_TIMEOUT_SEC 확인)" ;;

@@ -672,7 +672,10 @@ semgrep-scan → sonar-properties-create → sonar-scan
 - Semgrep 단계는 **빌드를 막지 않습니다.** 스캔이 실패하면 로그에 크게 알리고 Semgrep 결과 없이 SonarQube 분석을 계속합니다.
   성공·실패는 TaskRun 결과 `semgrep-status`(ok · failed · disabled)로 남습니다.
 - **규칙은 Semgrep 이미지 안에 들어 있습니다** (이 저장소 `semgrep/` 의 `Dockerfile` 로 빌드, 이미지 태그 = 규칙 버전). 실행 중에 Gitea 에 접근하지 않습니다.
+- Semgrep 도 SonarQube 와 같은 폴더(`SOURCE_TO_SCAN`, 예 `src` · 저장소 전체는 `.`)만 검사합니다. 범위가 다르면 SonarQube 가 그 파일을 찾지 못해 이슈가 파일·줄 위치 없이 프로젝트에 붙습니다.
 - Semgrep 이 탐지한 파일(MyBatis 매퍼 XML 등)은 `sonar.inclusions` 에 자동으로 덧붙어, SonarQube 에서 파일·줄 위치가 유지됩니다.
+- 빌드 로그에 탐지 목록(`[semgrep]   파일:줄  규칙`)이 나와 SonarQube 화면과 대조할 수 있습니다.
+- Next.js 의 `[id]` · `[...path]` 처럼 대괄호가 들어간 경로의 탐지는 SonarQube 가 경로를 읽지 못해 등록되지 않습니다(로그 `Illegal character in path`). 빌드 로그의 탐지 목록으로 확인합니다.
 - SonarQube 화면에서는 규칙 필터 `Semgrep OSS` 로 보이고, 건별 오탐 처리는 SonarQube 에서 하면 재분석 후에도 유지됩니다.
 
 설정은 **Task 안의 기본값**으로만 둡니다. 파이프라인·PipelineRun 에는 관련 파라미터가 없습니다.
@@ -682,6 +685,7 @@ semgrep-scan → sonar-properties-create → sonar-scan
 | `SEMGREP_ENABLED` | `"true"` | 끄려면 Task 의 이 기본값을 `"false"` 로 바꿉니다 |
 | `SEMGREP_IMAGE` | `{image_registry}/nnd/tekton-cicd/semgrep-mois:v0.7.0@sha256:d761e3b3…` | Semgrep CE 1.180.0 + 규칙 v0.7.0 (Java·Python·JS·TS) |
 | `SEMGREP_TIMEOUT_SEC` | `900` | 스캔 제한 시간 |
+| `SEMGREP_EXCLUDE_RULES` | `""` | 뺄 규칙 ID (쉼표로 여러 개). SonarQube 이슈·로그에 나오는 전체 ID 그대로 (예 `semgrep-rules.rules.mois.01-input-validation.mois-1-08-xxe`), 짧은 ID 는 무시됨 |
 
 **규칙·이미지 소스는 `semgrep/` 폴더**에 있습니다 (규칙 저장소 `security-rules` v0.7.0, 커밋 `9505601` 을 그대로 옮긴 것).
 규칙 목록, 행안부 49개 항목 대응표, 회귀시험(`scripts/test.sh`), 예제(`fixtures/`)가 들어 있고 자세한 내용은 `semgrep/README.md` 에 있습니다.
