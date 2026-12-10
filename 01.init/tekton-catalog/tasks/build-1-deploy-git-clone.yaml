@@ -76,7 +76,7 @@ spec:
     description: Log the commands that are executed during `git-clone`'s operation.
     name: verbose
     type: string
-  - default: ghcr.io/tektoncd-catalog/git-clone:v1.2.0@sha256:39ceab8170fc9303cbe7f610b5fca73aa3f4acbb48a6e6601b721d46671cb38c
+  - default: ghcr.io/tektoncd-catalog/git-clone:v1.7.1@sha256:452e6f06cb0fa708fb145adbe4472e3db63c02ebacf5ecd149897859567d7460
     description: The image providing the git-init binary that this Task runs.
     name: gitInitImage
     type: string
