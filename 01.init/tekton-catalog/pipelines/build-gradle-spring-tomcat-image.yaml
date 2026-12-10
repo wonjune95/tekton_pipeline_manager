@@ -187,6 +187,7 @@ spec:
       workspace: gradle-settings
     - name: gradle-local-repo
       workspace: gradle-local-repo
+      subPath: $(params.code-repo-name)   # 앱(저장소)별 Gradle 캐시 → 동시 빌드 잠금 방지
   - displayName: Code JunitTest
     name: code-test
     when:
@@ -241,6 +242,7 @@ spec:
       workspace: gradle-settings
     - name: gradle-local-repo
       workspace: gradle-local-repo
+      subPath: $(params.code-repo-name)   # 앱(저장소)별 Gradle 캐시 → 동시 빌드 잠금 방지
   - displayName: Code Analysis
     name: code-analysis
     when:
@@ -360,6 +362,7 @@ spec:
       workspace: gradle-settings
     - name: gradle-local-repo
       workspace: gradle-local-repo
+      subPath: $(params.code-repo-name)   # 앱(저장소)별 Gradle 캐시 → 동시 빌드 잠금 방지
   - displayName: Write Dockerfile
     name: write-dockerfile
     when:
