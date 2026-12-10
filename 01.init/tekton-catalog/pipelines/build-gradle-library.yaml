@@ -66,7 +66,7 @@ spec:
     name: code-fetch
     params:
     - name: gitInitImage
-      value: "{{image_registry}}/nnd/tekton-cicd/git-init:v0.40.2-tz"
+      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1"
     - name: crtFileName
       value: ca-certificates.crt
     - name: sslVerify
@@ -360,7 +360,7 @@ spec:
       - args:
         - $(params.ARGS)
         computeResources: {}
-        image: "{{image_registry}}/nnd/tekton-cicd/tkn:v0.12.0"
+        image: "{{image_registry}}/nnd/tekton-cicd/tkn:v0.42.0"
         name: tkn
         script: |
           if [ "$(workspaces.kubeconfig.bound)" = "true" ] && [ -e $(workspaces.kubeconfig.path)/kubeconfig ]; then

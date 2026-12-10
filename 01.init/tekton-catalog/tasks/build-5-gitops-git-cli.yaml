@@ -25,7 +25,7 @@ spec:
       value is ca-bundle.crt.
     name: CRT_FILENAME
     type: string
-  - default: cgr.dev/chainguard/git:root-2.39@sha256:7759f87050dd8bacabe61354d75ccd7f864d6b6f8ec42697db7159eccd491139
+  - default: cgr.dev/chainguard/git:latest-dev@sha256:262128060132a850d3781f28193642d808fa13befd9e49417f0881baada99aa6
     description: |
       The base image for the task.
     name: BASE_IMAGE

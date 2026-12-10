@@ -28,7 +28,7 @@ spec:
     description: The kustomize CLI arguments to run
     name: ARGS
     type: array
-  - default: registry.k8s.io/kustomize/kustomize:v5.0.1
+  - default: registry.k8s.io/kustomize/kustomize:v5.8.3@sha256:429eda4a1c76a7de458d0c4ca3ded9b5d764899ff6bdaeccc1d98b1b6ee873e4
     description: kustomize wrapper image
     name: IMAGE
     type: string

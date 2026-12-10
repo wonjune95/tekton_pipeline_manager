@@ -12,7 +12,7 @@ spec:
   - default: ""
     name: CONTEXT_DIR
     type: string
-  - default: quay.io/fairwinds/polaris:9.6
+  - default: us-docker.pkg.dev/fairwinds-ops/oss/polaris:v10.2.7@sha256:d86b4193668e62a9f7d52c77f336d444a8287827c2460881a15a504fb8b1f64b
     name: IMAGE
     type: string
   - default: |
