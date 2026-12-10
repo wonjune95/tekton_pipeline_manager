@@ -361,8 +361,9 @@ spec:
       value: cicdbot@example.com
     - name: GIT_SCRIPT
       value: |
-        git checkout main
-        git pull
+        # git-init(v1.3.0+)은 origin/main 참조를 만들지 않으므로 원격 main 을 직접 받아 로컬 main 으로 만든다
+        git fetch origin main
+        git checkout -B main FETCH_HEAD
 
         find . -mindepth 1 -maxdepth 1 -not -name ".*" | xargs -r rm -rf
 
