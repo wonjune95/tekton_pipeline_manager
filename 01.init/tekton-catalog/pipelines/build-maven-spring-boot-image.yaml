@@ -114,7 +114,7 @@ spec:
     name: code-fetch
     params:
     - name: gitInitImage
-      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1"
+      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1-tz-git2.56.1"
     - name: crtFileName
       value: ca-certificates.crt
     - name: sslVerify
@@ -442,10 +442,13 @@ spec:
       values:
       - "false"
     params:
+    - name: CONTEXT_DIR   # 레포 루트의 .trivyignore 자동 적용 (없으면 무시)
+      value: $(params.working-pr-dir)/$(params.code-repo-name)
     - name: ARGS
       value:
       - image
-      - --exit-code 0
+      - --exit-code 1
+      - --severity CRITICAL,HIGH
       - --scanners vuln
       - --ignore-unfixed
       - --input $(workspaces.source.path)/$(params.working-pr-dir)/$(params.code-dir)/image.tar
@@ -478,7 +481,7 @@ spec:
     name: gitops-fetch
     params:
     - name: gitInitImage
-      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1"
+      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1-tz-git2.56.1"
     - name: crtFileName
       value: ca-certificates.crt
     - name: sslVerify
@@ -571,7 +574,7 @@ spec:
     name: cicd-fetch
     params:
     - name: gitInitImage
-      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1"
+      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1-tz-git2.56.1"
     - name: crtFileName
       value: ca-certificates.crt
     - name: sslVerify

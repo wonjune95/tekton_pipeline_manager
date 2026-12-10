@@ -81,7 +81,7 @@ spec:
     name: cicd-fetch
     params:
     - name: gitInitImage
-      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1"
+      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1-tz-git2.56.1"
     - name: crtFileName
       value: ca-certificates.crt
     - name: sslVerify
@@ -115,7 +115,7 @@ spec:
     name: argocd-appsetup
     params:
     - name: IMAGE
-      value: "{{image_registry}}/nnd/tekton-cicd/argocd:v3.3.6"
+      value: "{{image_registry}}/nnd/tekton-cicd/argocd:v3.3.6-noble"
     - name: SCRIPT
       value: |
         argocd login "$ARGOCD_SERVER" $ARGOCD_OPTS --username="$ARGOCD_USERNAME" --password="$ARGOCD_PASSWORD"
@@ -147,7 +147,7 @@ spec:
       - "false"
     params:
     - name: IMAGE
-      value: "{{image_registry}}/nnd/tekton-cicd/argocd:v3.3.6"
+      value: "{{image_registry}}/nnd/tekton-cicd/argocd:v3.3.6-noble"
     - name: SCRIPT
       value: |
         argocd login "$ARGOCD_SERVER" $ARGOCD_OPTS --username="$ARGOCD_USERNAME" --password="$ARGOCD_PASSWORD"

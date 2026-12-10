@@ -62,7 +62,7 @@ spec:
     name: code-fetch
     params:
     - name: gitInitImage
-      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1"
+      value: "{{image_registry}}/nnd/tekton-cicd/git-clone:v1.7.1-tz-git2.56.1"
     - name: crtFileName
       value: ca-certificates.crt
     - name: sslVerify
